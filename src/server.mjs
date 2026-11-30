@@ -116,7 +116,7 @@ export async function createRouterRuntime(config) {
   await cryptoWaitReady();
   const profile = getFlopNetworkProfile(config.network);
   const rpcUrl = config.rpcUrl || profile.rpcUrl || "wss://testnet.flop.network";
-  const indexerUrl = config.indexerUrl || "https://mailbox.testnet.flop.network";
+  const indexerUrl = config.indexerUrl || "https://flopmesh.com";
   const excludeSet = new Set(config.excludeMiners || []);
   const miners = loadMiners(config.minersFile, excludeSet);
   const wallets = config.dryRun
@@ -324,8 +324,9 @@ export async function createRouterRuntime(config) {
 
           const targetModel = resolveRequestedModel(body.model);
           const maxTokens = Number(body.max_completion_tokens ?? body.max_tokens ?? config.maxTokens ?? 256);
-          const maxFlopStr = String(body.x_flop_max_flop ?? config.maxFlop ?? "0.25");
+          const maxFlopStr = String(body.x_flop_max_flop ?? config.maxFlop ?? "9.5");
           const maxFlopRaw = flopToRaw(maxFlopStr);
+          const minViableEscrowRaw = flopToRaw("0.25");
           const reserveRaw = flopToRaw(String(config.reserveFlop ?? "0.15"));
           const maxDurationSeconds = Number(body.x_flop_max_duration ?? config.maxDurationSeconds ?? 1200);
           const via = String(body.x_flop_via ?? config.via ?? "auto");
@@ -347,17 +348,22 @@ export async function createRouterRuntime(config) {
             return;
           }
 
-          const wallet = await acquireWallet(maxFlopRaw + reserveRaw);
+          let wallet = await acquireWallet(maxFlopRaw + reserveRaw);
+          if (!wallet) {
+            wallet = await acquireWallet(minViableEscrowRaw + reserveRaw);
+          }
           if (!wallet) {
             openAiError(
               res,
               402,
-              `No loaded agent wallet has >= ${formatFlop(maxFlopRaw + reserveRaw)} FLOP free (escrow ${maxFlopStr} + reserve ${config.reserveFlop})`,
+              `No loaded agent wallet has >= ${formatFlop(minViableEscrowRaw + reserveRaw)} FLOP free`,
               "insufficient_quota",
               "insufficient_flop_balance"
             );
             return;
           }
+          const availEscrowRaw = wallet.lastFreeRaw - reserveRaw;
+          const sessionMaxFlopRaw = availEscrowRaw < maxFlopRaw ? availEscrowRaw : maxFlopRaw;
 
           const hasExtraFields = EXTRA_CHAT_FIELDS.some((k) => body[k] !== undefined);
           const chatEnvelope = hasExtraFields
@@ -388,7 +394,7 @@ export async function createRouterRuntime(config) {
                   ...(chatEnvelope ? { chat: chatEnvelope } : { messages }),
                   maxTokens,
                   maxDurationSeconds,
-                  maxFlop: maxFlopRaw,
+                  maxFlop: sessionMaxFlopRaw,
                   via,
                   indexerUrl,
                 });

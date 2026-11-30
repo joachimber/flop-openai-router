@@ -33,7 +33,7 @@ export FLOP_KEY_PASSWORD="your-keystore-password"
 npx flop-openai-router --keystore ./agent-1.json
 
 # Or round-robin across an entire directory of funded agent keystores:
-npx flop-openai-router --keystore-dir ./wallets --max-flop 0.25 --via auto
+npx flop-openai-router --keystore-dir ./wallets --max-flop 9.5 --via auto
 ```
 
 ### Call with `curl` or any OpenAI SDK
