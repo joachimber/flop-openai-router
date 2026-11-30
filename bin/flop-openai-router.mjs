@@ -22,7 +22,7 @@ function parseArgs(argv) {
     defaultModel: process.env.FLOP_DEFAULT_MODEL || "qwen/qwen3-14b",
     maxFlop: process.env.FLOP_MAX_FLOP || "9.5",
     reserveFlop: process.env.FLOP_RESERVE_FLOP || "0.15",
-    maxTokens: Number(process.env.FLOP_MAX_TOKENS || 256),
+    maxTokens: Number(process.env.FLOP_MAX_TOKENS || 1024),
     maxDurationSeconds: Number(process.env.FLOP_MAX_DURATION || 1200),
     via: process.env.FLOP_SESSION_VIA || "auto",
     maxAttempts: Number(process.env.FLOP_MAX_ATTEMPTS || 3),
