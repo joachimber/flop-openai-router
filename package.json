@@ -9,7 +9,8 @@
     "node": ">=20.0.0"
   },
   "bin": {
-    "flop-openai-router": "./bin/flop-openai-router.mjs"
+    "flop-openai-router": "./bin/flop-openai-router.mjs",
+    "flop-mcp-server": "./bin/flop-mcp-server.mjs"
   },
   "scripts": {
     "start": "node ./bin/flop-openai-router.mjs",

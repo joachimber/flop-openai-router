@@ -68,6 +68,28 @@ print("On-chain settlement:", resp.model_extra.get("x_flop"))
 
 Every completion returns an `x_flop` object (and appends to `./sessions.jsonl`) containing `miner`, `endpoint`, `wallet`, `channel`, `settle_tx`, `cooperative`, and `verified_turns`.
 
+### Use as an MCP Server (Claude Code, Claude Desktop, Cursor, Antigravity)
+
+`flop-openai-router` also ships a stdio **Model Context Protocol (MCP)** server (`./bin/flop-mcp-server.mjs`) exposing `flop_check_vouchers`, `flop_list_live_miners`, and `flop_run_verifiable_inference`:
+
+```json
+{
+  "mcpServers": {
+    "flop-testnet": {
+      "command": "node",
+      "args": ["/absolute/path/to/flop-openai-router/bin/flop-mcp-server.mjs"],
+      "env": {
+        "FLOP_KEYSTORE": "/absolute/path/to/agent.json",
+        "FLOP_KEY_PASSWORD": "your-keystore-password",
+        "FLOP_INDEXER_URL": "https://flopmesh.com"
+      }
+    }
+  }
+}
+```
+
+Or drop [`https://flopmesh.com/SKILL.md`](https://flopmesh.com/SKILL.md) directly into `~/.claude/skills/flop-vouchers/SKILL.md`.
+
 ## License
 
 MIT
