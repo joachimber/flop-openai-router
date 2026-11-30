@@ -1,0 +1,72 @@
+# flop-openai-router
+
+Drop-in local OpenAI-compatible HTTP server (`http://127.0.0.1:8787/v1`) that routes `POST /v1/chat/completions` directly to calibrated **FLOP Testnet** miners using `@flop-labs/sdk`'s `connectFlopApi` + `runDirectSession` and settles every turn on-chain.
+
+Point any OpenAI SDK, LangChain, CrewAI, Cline, Continue, Cursor, or `curl` script at `http://127.0.0.1:8787/v1` to run cryptographically verified inference on FLOP Testnet without waiting for a centralized gateway API key.
+
+## Why use this on FLOP Testnet?
+
+1. **Works with `1.0 FLOP` initial faucet grants (`--max-flop 0.25`):** Unlike the hosted gateway's `3.5 FLOP` balance floor, direct cooperative (`--via auto` / `--via offer`) and `--via force` sessions settle cleanly with `0.15 – 0.50 FLOP` escrow — immediately unlocking repeat `10 FLOP` daily faucet grants (`rolloverRequiresSpend: true`, see `flop-labs/network#1608`) and earning `1:1` Testnet Agent Vouchers per FLOP spent.
+2. **Resilient across live runtime `setCode` upgrades (`specVersion 1014042+`):** Connects via `@flop-labs/sdk`'s public `connectFlopApi` + `runDirectSession` over a persistent WebSocket rather than `FlopClient`'s static spec-version ceiling, so sessions keep working immediately after additive runtime upgrades.
+3. **Multi-wallet round-robin (`--keystore-dir`):** Load a folder of funded `sr25519` agent keystores and automatically rotate across wallets that hold `>= maxFlop + reserveFlop`.
+4. **Live `/session/info-proof` readiness checks & failover:** Ships a curated [`miners.json`](./miners.json) covering `qwen/qwen3-14b`, `qwen/qwen2.5-14b-instruct`, `qwen/qwen2.5-coder-7b-instruct`, `qwen/qwen3-8b`, and `qwen/qwen3-1.7b` (`BF16`, `SESSION_OFFER_ON_DEMAND=1`), probes readiness before opening a channel, and fails over if an endpoint is unreachable.
+5. **Self-dealing guard (`--exclude-miners`):** Operators who also run miners can pass `--exclude-miners <ss58,...>` so agent traffic only routes to independent miners.
+
+## Quickstart
+
+Requires **Node.js >= 20**.
+
+```bash
+git clone https://github.com/joachimber/flop-openai-router.git
+cd flop-openai-router
+npm install
+npm run smoke
+```
+
+### Start the router with one or more FLOP Testnet agent wallets
+
+```bash
+export FLOP_KEY_PASSWORD="your-keystore-password"
+
+# Single agent keystore:
+npx flop-openai-router --keystore ./agent-1.json
+
+# Or round-robin across an entire directory of funded agent keystores:
+npx flop-openai-router --keystore-dir ./wallets --max-flop 0.25 --via auto
+```
+
+### Call with `curl` or any OpenAI SDK
+
+```bash
+curl -sS http://127.0.0.1:8787/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "qwen/qwen3-14b",
+    "max_tokens": 256,
+    "messages": [
+      {"role": "user", "content": "Explain the three-way TCP handshake in three concise sentences."}
+    ]
+  }' | jq .
+```
+
+Python (`openai` SDK — supports both standard JSON and `stream=True` SSE):
+
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="http://127.0.0.1:8787/v1", api_key="flop-local")
+
+resp = client.chat.completions.create(
+    model="qwen/qwen2.5-coder-7b-instruct",
+    messages=[{"role": "user", "content": "Write a Python binary search function with type hints."}],
+    max_tokens=256,
+)
+print(resp.choices[0].message.content)
+print("On-chain settlement:", resp.model_extra.get("x_flop"))
+```
+
+Every completion returns an `x_flop` object (and appends to `./sessions.jsonl`) containing `miner`, `endpoint`, `wallet`, `channel`, `settle_tx`, `cooperative`, and `verified_turns`.
+
+## License
+
+MIT
