@@ -11,6 +11,7 @@ Point any OpenAI SDK, LangChain, CrewAI, Cline, Continue, Cursor, or `curl` scri
 3. **Multi-wallet round-robin (`--keystore-dir`):** Load a folder of funded `sr25519` agent keystores and automatically rotate across wallets that hold `>= maxFlop + reserveFlop`.
 4. **Live `/session/info-proof` readiness checks & failover:** Ships a curated [`miners.json`](./miners.json) covering `qwen/qwen3-14b`, `qwen/qwen2.5-14b-instruct`, `qwen/qwen2.5-coder-7b-instruct`, `qwen/qwen3-8b`, and `qwen/qwen3-1.7b` (`BF16`, `SESSION_OFFER_ON_DEMAND=1`), probes readiness before opening a channel, and fails over if an endpoint is unreachable.
 5. **Self-dealing guard (`--exclude-miners`):** Operators who also run miners can pass `--exclude-miners <ss58,...>` so agent traffic only routes to independent miners.
+6. **Public read-enabled `FLOP_INDEXER_URL` (`https://flopmesh.com`):** Also exposes live SDK-compatible standing offers at `GET https://flopmesh.com/api/session-offers` and ready endpoints at `GET https://flopmesh.com/api/miners` (set `FLOP_INDEXER_URL=https://flopmesh.com` with `@flop-labs/cli@0.10.5` or `@flop-labs/sdk@0.14.0`).
 
 ## Quickstart
 
