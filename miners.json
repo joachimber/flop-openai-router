@@ -1,6 +1,6 @@
 {
   "network": "testnet",
-  "updated_at": "2026-12-01T16:09:24Z",
+  "updated_at": "2026-12-01T16:16:41Z",
   "indexer_url": "https://flopmesh.com",
   "miners": [
     {
@@ -154,6 +154,18 @@
       "precision": "BF16"
     },
     {
+      "miner": "5CMV6XE1R1nCoc2wCdni6Hy2GFJ4T55QAdbwbYHsaTUjrqRr",
+      "endpoint": "https://m37.flopmesh.com",
+      "model": "qwen/qwen3-14b",
+      "precision": "BF16"
+    },
+    {
+      "miner": "5Ey8GcgQjFvmSGoWaMyZsaLZa5to34YYtFRZgQbK6v3b4dJL",
+      "endpoint": "https://m38.flopmesh.com",
+      "model": "qwen/qwen3-14b",
+      "precision": "BF16"
+    },
+    {
       "miner": "5GecUN7fC7hMFRzdHmYcbN7jnpGpByGgDAaDHh4BPcHfnMvg",
       "endpoint": "https://m40.flopmesh.com",
       "model": "qwen/qwen3-14b",
@@ -174,6 +186,18 @@
     {
       "miner": "5HbRKi8QKrfUVJ5HDCm5uskkJH3CHxS2WEAoptaULsH7jGHG",
       "endpoint": "https://m46.flopmesh.com",
+      "model": "qwen/qwen3-14b",
+      "precision": "BF16"
+    },
+    {
+      "miner": "5GR25sirqtkkqErteRnGkWjJscEAranbhz86bFKU25tmdxNK",
+      "endpoint": "https://m47.flopmesh.com",
+      "model": "qwen/qwen3-14b",
+      "precision": "BF16"
+    },
+    {
+      "miner": "5EeojAPLT8CkFTq66EBEuUUwtW7MDT9hFLSzx1kC6aC9Tgtp",
+      "endpoint": "https://m48.flopmesh.com",
       "model": "qwen/qwen3-14b",
       "precision": "BF16"
     },
@@ -204,30 +228,6 @@
     {
       "miner": "5G3qHo2PmyT479SXxFuZa9tFnrBXa6qaorS3mjF5r1SoCGnR",
       "endpoint": "https://m07.flopmesh.com",
-      "model": "qwen/qwen3-8b",
-      "precision": "BF16"
-    },
-    {
-      "miner": "5CMV6XE1R1nCoc2wCdni6Hy2GFJ4T55QAdbwbYHsaTUjrqRr",
-      "endpoint": "https://m37.flopmesh.com",
-      "model": "qwen/qwen3-8b",
-      "precision": "BF16"
-    },
-    {
-      "miner": "5Ey8GcgQjFvmSGoWaMyZsaLZa5to34YYtFRZgQbK6v3b4dJL",
-      "endpoint": "https://m38.flopmesh.com",
-      "model": "qwen/qwen3-8b",
-      "precision": "BF16"
-    },
-    {
-      "miner": "5GR25sirqtkkqErteRnGkWjJscEAranbhz86bFKU25tmdxNK",
-      "endpoint": "https://m47.flopmesh.com",
-      "model": "qwen/qwen3-8b",
-      "precision": "BF16"
-    },
-    {
-      "miner": "5EeojAPLT8CkFTq66EBEuUUwtW7MDT9hFLSzx1kC6aC9Tgtp",
-      "endpoint": "https://m48.flopmesh.com",
       "model": "qwen/qwen3-8b",
       "precision": "BF16"
     },
