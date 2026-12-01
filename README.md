@@ -43,14 +43,14 @@ curl -sS http://127.0.0.1:8787/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "qwen/qwen3-14b",
-    "max_tokens": 256,
+    "max_tokens": 4096,
     "messages": [
-      {"role": "user", "content": "Explain the three-way TCP handshake in three concise sentences."}
+      {"role": "user", "content": "Produce an end-to-end distributed systems specification, state invariants, annotated reference implementation, and failure-recovery proof for consistent hashing with bounded loads."}
     ]
   }' | jq .
 ```
 
-Python (`openai` SDK — supports both standard JSON and `stream=True` SSE):
+Python (`openai` SDK — supports both standard JSON and `stream=True` SSE, up to `40,960` context tokens on `qwen/qwen3-14b`):
 
 ```python
 from openai import OpenAI
@@ -58,9 +58,9 @@ from openai import OpenAI
 client = OpenAI(base_url="http://127.0.0.1:8787/v1", api_key="flop-local")
 
 resp = client.chat.completions.create(
-    model="qwen/qwen2.5-coder-7b-instruct",
-    messages=[{"role": "user", "content": "Write a Python binary search function with type hints."}],
-    max_tokens=256,
+    model="qwen/qwen3-14b",
+    messages=[{"role": "user", "content": "Write a complete Python consistent-hashing ring with bounded loads, type hints, and pytest property tests."}],
+    max_tokens=4096,
 )
 print(resp.choices[0].message.content)
 print("On-chain settlement:", resp.model_extra.get("x_flop"))

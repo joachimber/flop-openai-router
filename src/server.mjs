@@ -138,6 +138,33 @@ export async function createRouterRuntime(config) {
   let walletCursor = 0;
   const minerCursorByModel = new Map();
   const proofCache = new Map();
+  let liveFeedCache = { ts: 0, miners: [] };
+
+  async function getLiveFeedMiners() {
+    const now = Date.now();
+    if (now - liveFeedCache.ts < 20_000 && liveFeedCache.miners.length > 0) {
+      return liveFeedCache.miners;
+    }
+    try {
+      const r = await fetch(`${indexerUrl.replace(/\/+$/, "")}/live`, { signal: AbortSignal.timeout(4000) });
+      if (r.ok) {
+        const d = await r.json();
+        const rows = (d?.miners || [])
+          .map((m) => ({
+            miner: String(m.miner || "").trim(),
+            endpoint: String(m.endpoint || "").trim().replace(/\/+$/, ""),
+            model: String(m.model || "").trim().toLowerCase(),
+            precision: "BF16",
+          }))
+          .filter((m) => m.miner && m.endpoint && m.model && !excludeSet.has(m.miner));
+        if (rows.length > 0) {
+          liveFeedCache = { ts: now, miners: rows };
+          return rows;
+        }
+      }
+    } catch {}
+    return [];
+  }
 
   async function getApi() {
     if (api && api.isConnected) return api;
@@ -205,6 +232,12 @@ export async function createRouterRuntime(config) {
   }
 
   async function selectCandidateMiners(targetModel, maxCandidates = 4) {
+    const liveMiners = await getLiveFeedMiners();
+    const liveMatches = liveMiners.filter((m) => m.model === targetModel);
+    if (liveMatches.length > 0) {
+      return liveMatches.slice(0, maxCandidates);
+    }
+
     const pool = miners.filter((m) => m.model === targetModel);
     if (pool.length === 0) return [];
     const start = (minerCursorByModel.get(targetModel) || 0) % pool.length;
@@ -323,7 +356,7 @@ export async function createRouterRuntime(config) {
           }
 
           const targetModel = resolveRequestedModel(body.model);
-          const maxTokens = Number(body.max_completion_tokens ?? body.max_tokens ?? config.maxTokens ?? 256);
+          const maxTokens = Number(body.max_completion_tokens ?? body.max_tokens ?? config.maxTokens ?? 4096);
           const maxFlopStr = String(body.x_flop_max_flop ?? config.maxFlop ?? "9.5");
           const maxFlopRaw = flopToRaw(maxFlopStr);
           const minViableEscrowRaw = flopToRaw("0.25");

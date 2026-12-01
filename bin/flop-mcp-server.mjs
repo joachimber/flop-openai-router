@@ -53,8 +53,8 @@ const TOOLS = [
       properties: {
         prompt: { type: "string", description: "User prompt to run on verifiable BF16 GPU miner" },
         model: { type: "string", description: "Model slug (default: qwen/qwen3-14b)" },
-        max_flop: { type: "string", description: "Escrow in FLOP (default: 9.9, auto-clamped to wallet balance)" },
-        max_tokens: { type: "number", description: "Max completion tokens (default: 384)" },
+        max_flop: { type: "string", description: "Escrow in FLOP (default: 9.5, auto-clamped to wallet balance)" },
+        max_tokens: { type: "number", description: "Max completion tokens (default: 4096, up to 40960 on qwen/qwen3-14b)" },
       },
       required: ["prompt"],
     },
@@ -83,7 +83,7 @@ async function callTool(name, args = {}) {
     const api = await getApi();
     const acct = await api.query.system.account(pair.address);
     const free = Number(acct.data.free.toBigInt()) / 1e18;
-    const reqMax = Number(args.max_flop || "9.9");
+    const reqMax = Number(args.max_flop || "9.5");
     const effFlop = Math.min(reqMax, Math.floor((free - 0.12) * 10) / 10);
     if (effFlop < 0.85) throw new Error(`Wallet ${pair.address} has ${free.toFixed(3)} FLOP (< 0.97 FLOP needed)`);
 
@@ -100,7 +100,7 @@ async function callTool(name, args = {}) {
       model: miner.model,
       prompt: String(args.prompt),
       maxFlop: flopToRaw(effFlop.toFixed(1)),
-      maxTokens: Number(args.max_tokens || 384),
+      maxTokens: Number(args.max_tokens || 4096),
       maxDurationSeconds: 1200,
       via: "auto",
       indexerUrl: INDEXER_URL,

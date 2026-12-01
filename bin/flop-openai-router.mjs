@@ -22,7 +22,7 @@ function parseArgs(argv) {
     defaultModel: process.env.FLOP_DEFAULT_MODEL || "qwen/qwen3-14b",
     maxFlop: process.env.FLOP_MAX_FLOP || "9.5",
     reserveFlop: process.env.FLOP_RESERVE_FLOP || "0.15",
-    maxTokens: Number(process.env.FLOP_MAX_TOKENS || 1024),
+    maxTokens: Number(process.env.FLOP_MAX_TOKENS || 4096),
     maxDurationSeconds: Number(process.env.FLOP_MAX_DURATION || 1200),
     via: process.env.FLOP_SESSION_VIA || "auto",
     maxAttempts: Number(process.env.FLOP_MAX_ATTEMPTS || 3),
@@ -77,10 +77,10 @@ Options:
   --password-file <file>   File holding keystore password (alternative to --password-env)
   --miners <file>          Curated miner directory JSON (default: ./miners.json)
   --exclude-miners <ss58>  Comma-separated miner SS58s to skip (self-dealing guard)
-  --default-model <slug>   Fallback model slug (default: qwen/qwen3-14b)
-  --max-flop <N>           Default escrow ceiling per session in FLOP (default: 0.25)
+  --default-model <slug>   Fallback model slug (default: qwen/qwen3-14b, 40,960 ctx)
+  --max-flop <N>           Default escrow ceiling per session in FLOP (default: 9.5)
   --reserve-flop <N>       Keep at least N FLOP in each wallet for tx fees (default: 0.15)
-  --max-tokens <N>         Default completion token cap (default: 256)
+  --max-tokens <N>         Default completion token cap (default: 4096, up to 40960 on qwen3-14b)
   --max-duration <sec>     Channel lifetime in seconds (default: 1200)
   --via <auto|offer|force> Channel open mode (default: auto)
   --host <ip>              Bind address (default: 127.0.0.1)
