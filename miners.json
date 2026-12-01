@@ -1,6 +1,6 @@
 {
   "network": "testnet",
-  "updated_at": "2026-12-01T16:16:41Z",
+  "updated_at": "2026-12-01T16:24:48Z",
   "indexer_url": "https://flopmesh.com",
   "miners": [
     {
@@ -202,6 +202,12 @@
       "precision": "BF16"
     },
     {
+      "miner": "5DegktgyqcFjEwYZSe9QxSc8rHSz26w9xe3K94yQRoGUmXKG",
+      "endpoint": "https://m49.flopmesh.com",
+      "model": "qwen/qwen3-14b",
+      "precision": "BF16"
+    },
+    {
       "miner": "5HEW99y1m95amEterVyTEDrjNYcBoujek8zAy4j42aHjAuPr",
       "endpoint": "https://m50.flopmesh.com",
       "model": "qwen/qwen3-14b",
@@ -228,12 +234,6 @@
     {
       "miner": "5G3qHo2PmyT479SXxFuZa9tFnrBXa6qaorS3mjF5r1SoCGnR",
       "endpoint": "https://m07.flopmesh.com",
-      "model": "qwen/qwen3-8b",
-      "precision": "BF16"
-    },
-    {
-      "miner": "5DegktgyqcFjEwYZSe9QxSc8rHSz26w9xe3K94yQRoGUmXKG",
-      "endpoint": "https://m49.flopmesh.com",
       "model": "qwen/qwen3-8b",
       "precision": "BF16"
     },
