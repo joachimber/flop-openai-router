@@ -9,7 +9,7 @@ Point any OpenAI SDK, LangChain, CrewAI, Cline, Continue, Cursor, or `curl` scri
 1. **Works with `1.0 FLOP` initial faucet grants (`--max-flop 0.25`):** Unlike the hosted gateway's `3.5 FLOP` balance floor, direct cooperative (`--via auto` / `--via offer`) and `--via force` sessions settle cleanly with `0.15 – 0.50 FLOP` escrow — immediately unlocking repeat `10 FLOP` daily faucet grants (`rolloverRequiresSpend: true`, see `flop-labs/network#1608`) and earning `1:1` Testnet Agent Vouchers per FLOP spent.
 2. **Resilient across live runtime `setCode` upgrades (`specVersion 1014042+`):** Connects via `@flop-labs/sdk`'s public `connectFlopApi` + `runDirectSession` over a persistent WebSocket rather than `FlopClient`'s static spec-version ceiling, so sessions keep working immediately after additive runtime upgrades.
 3. **Multi-wallet round-robin (`--keystore-dir`):** Load a folder of funded `sr25519` agent keystores and automatically rotate across wallets that hold `>= maxFlop + reserveFlop`.
-4. **Live `/session/info-proof` readiness checks & failover:** Ships a curated [`miners.json`](./miners.json) covering `qwen/qwen3-14b`, `qwen/qwen2.5-14b-instruct`, `qwen/qwen2.5-coder-7b-instruct`, `qwen/qwen3-8b`, and `qwen/qwen3-1.7b` (`BF16`, `SESSION_OFFER_ON_DEMAND=1`), probes readiness before opening a channel, and fails over if an endpoint is unreachable.
+4. **Live `/session/info-proof` readiness checks & failover:** Ships a curated [`miners.json`](./miners.json) covering `qwen/qwen3-14b` (`40,960` ctx), `qwen/qwen2.5-14b-instruct` (`32,768` ctx), and `qwen/qwen2.5-coder-7b-instruct` (`32,768` ctx dedicated coding model) in `BF16` (`SESSION_OFFER_ON_DEMAND=1`), probes readiness before opening a channel, and fails over if an endpoint is unreachable.
 5. **Self-dealing guard (`--exclude-miners`):** Operators who also run miners can pass `--exclude-miners <ss58,...>` so agent traffic only routes to independent miners.
 6. **Public read-enabled `FLOP_INDEXER_URL` (`https://flopmesh.com`):** Also exposes live SDK-compatible standing offers at `GET https://flopmesh.com/api/session-offers` and ready endpoints at `GET https://flopmesh.com/api/miners` (set `FLOP_INDEXER_URL=https://flopmesh.com` with `@flop-labs/cli@0.10.5` or `@flop-labs/sdk@0.14.0`).
 
@@ -67,6 +67,66 @@ print("On-chain settlement:", resp.model_extra.get("x_flop"))
 ```
 
 Every completion returns an `x_flop` object (and appends to `./sessions.jsonl`) containing `miner`, `endpoint`, `wallet`, `channel`, `settle_tx`, `cooperative`, and `verified_turns`.
+
+## LiteLLM Proxy, OpenRouter Brokers, Cline / Roo Code & OpenWebUI
+
+### 1. LiteLLM Multi-Model Broker (`litellm_config.yaml`)
+
+Expose a unified OpenRouter/OpenAI-compatible broker endpoint (`:4000/v1`) across `qwen/qwen3-14b`, `qwen/qwen2.5-14b-instruct`, and `qwen/qwen2.5-coder-7b-instruct` with API-key auth, rate limits, and retries:
+
+```yaml
+model_list:
+  - model_name: qwen/qwen3-14b
+    litellm_params:
+      model: openai/qwen/qwen3-14b
+      api_base: http://127.0.0.1:8787/v1
+      api_key: flop-local
+      timeout: 300
+  - model_name: qwen/qwen2.5-14b-instruct
+    litellm_params:
+      model: openai/qwen/qwen2.5-14b-instruct
+      api_base: http://127.0.0.1:8787/v1
+      api_key: flop-local
+      timeout: 300
+  - model_name: qwen/qwen2.5-coder-7b-instruct
+    litellm_params:
+      model: openai/qwen/qwen2.5-coder-7b-instruct
+      api_base: http://127.0.0.1:8787/v1
+      api_key: flop-local
+      timeout: 180
+
+router_settings:
+  routing_strategy: least-busy
+  num_retries: 2
+
+general_settings:
+  master_key: sk-flop-broker-change-me
+```
+
+```bash
+pip install 'litellm[proxy]'
+litellm --config litellm_config.yaml --port 4000
+```
+
+### 2. Cline, Roo Code, Continue.dev & Cursor
+
+- **API Provider:** `OpenAI Compatible`
+- **Base URL:** `http://127.0.0.1:8787/v1` (or `http://127.0.0.1:4000/v1` via LiteLLM)
+- **API Key:** `flop-local`
+- **Coding / Fast Edit Model:** `qwen/qwen2.5-coder-7b-instruct` (`32,768` ctx, native Hermes tool calling)
+- **Architect / Reasoning Model:** `qwen/qwen3-14b` (`40,960` ctx) or `qwen/qwen2.5-14b-instruct` (`32,768` ctx)
+
+### 3. OpenWebUI Self-Hosted Team Chat
+
+```bash
+docker run -d --network host \
+  -e OPENAI_API_BASE_URLS="http://127.0.0.1:8787/v1" \
+  -e OPENAI_API_KEYS="flop-local" \
+  -v open-webui:/app/backend/data \
+  --name open-webui ghcr.io/open-webui/open-webui:main
+```
+
+Full broker & live model-catalog reference: [`https://flopmesh.com/flop-openrouter-litellm-broker-guide`](https://flopmesh.com/flop-openrouter-litellm-broker-guide) (`https://flopmesh.com/brokers`).
 
 ### Use as an MCP Server (Claude Code, Claude Desktop, Cursor, Antigravity)
 
