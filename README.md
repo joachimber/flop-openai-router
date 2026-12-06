@@ -10,8 +10,8 @@ Point any OpenAI SDK, LangChain, CrewAI, Cline, Continue, Cursor, or `curl` scri
 2. **Resilient across live runtime `setCode` upgrades (`specVersion 1014042+`):** Connects via `@flop-labs/sdk`'s public `connectFlopApi` + `runDirectSession` over a persistent WebSocket rather than `FlopClient`'s static spec-version ceiling, so sessions keep working immediately after additive runtime upgrades.
 3. **Multi-wallet round-robin (`--keystore-dir`):** Load a folder of funded `sr25519` agent keystores and automatically rotate across wallets that hold `>= maxFlop + reserveFlop`.
 4. **Live `/session/info-proof` readiness checks & failover:** Ships a curated [`miners.json`](./miners.json) covering `qwen/qwen3-14b` (`40,960` ctx), `qwen/qwen2.5-14b-instruct` (`32,768` ctx), and `qwen/qwen2.5-coder-7b-instruct` (`32,768` ctx dedicated coding model) in `BF16` (`SESSION_OFFER_ON_DEMAND=1`), probes readiness before opening a channel, and fails over if an endpoint is unreachable.
-5. **Self-dealing guard (`--exclude-miners`):** Operators who also run miners can pass `--exclude-miners <ss58,...>` so agent traffic only routes to independent miners.
-6. **Public read-enabled `FLOP_INDEXER_URL` (`https://flopmesh.com`):** Also exposes live SDK-compatible standing offers at `GET https://flopmesh.com/api/session-offers` and ready endpoints at `GET https://flopmesh.com/api/miners` (set `FLOP_INDEXER_URL=https://flopmesh.com` with `@flop-labs/cli@0.10.5` or `@flop-labs/sdk@0.14.0`).
+5. **Self-dealing guard (`--exclude-miners`):** Operators who also run miners can pass `--exclude-miners <ss58,...>` so agent traffic only routes to eligible miners.
+6. **Public read-enabled `FLOP_INDEXER_URL` (`https://flopmesh.com`):** Also exposes live SDK-compatible standing offers at `GET https://flopmesh.com/api/session-offers` and ready endpoints at `GET https://flopmesh.com/api/miners` (set `FLOP_INDEXER_URL=https://flopmesh.com` with `@flop-labs/cli@0.11.0` or `@flop-labs/sdk@0.14.0`).
 
 ## Quickstart
 
@@ -33,7 +33,7 @@ export FLOP_KEY_PASSWORD="your-keystore-password"
 npx flop-openai-router --keystore ./agent-1.json
 
 # Or round-robin across an entire directory of funded agent keystores:
-npx flop-openai-router --keystore-dir ./wallets --max-flop 9.5 --via auto
+npx flop-openai-router --keystore-dir ./wallets --max-flop 5.0 --via auto
 ```
 
 ### Call with `curl` or any OpenAI SDK
