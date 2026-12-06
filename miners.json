@@ -1,6 +1,6 @@
 {
   "network": "testnet",
-  "updated_at": "2026-12-06T17:24:22Z",
+  "updated_at": "2026-12-06T17:33:55Z",
   "indexer_url": "https://flopmesh.com",
   "count": 54,
   "miners": [
@@ -273,8 +273,8 @@
       "operator": "flopmesh",
       "miner": "5HHZnQykL1Eq8WVmHgEwywso3TV4wrKrNMqPSJQ2xCM5fScy",
       "endpoint": "https://m23.flopmesh.com",
-      "model": "qwen/qwen3-8b",
-      "modelHash": "",
+      "model": "qwen/qwen3-14b",
+      "modelHash": "0x4f8fcb1427199f8eaeaab751b6df123366a5792d021a695223c2c78e9e2634ce",
       "minEscrowFlop": "2.8",
       "recommendedEscrowFlop": "2.8",
       "maxTurns": 1024,
