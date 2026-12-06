@@ -357,7 +357,7 @@ export async function createRouterRuntime(config) {
 
           const targetModel = resolveRequestedModel(body.model);
           const maxTokens = Number(body.max_completion_tokens ?? body.max_tokens ?? config.maxTokens ?? 4096);
-          const maxFlopStr = String(body.x_flop_max_flop ?? config.maxFlop ?? "9.5");
+          const maxFlopStr = String(body.x_flop_max_flop ?? config.maxFlop ?? "5.0");
           const maxFlopRaw = flopToRaw(maxFlopStr);
           const minViableEscrowRaw = flopToRaw("0.25");
           const reserveRaw = flopToRaw(String(config.reserveFlop ?? "0.15"));
